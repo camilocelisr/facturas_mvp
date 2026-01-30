@@ -1,0 +1,3 @@
+uuid,fecha,emisor,total,moneda,categoria,deducible,confidence,source,kind,nota,metodo_pago,receipt_path
+1c6f174c-b790-4a73-b7bc-e475acfb5711,2026-01-23T10:09:00,SEEDTAG ADVERTISING SL,1402.0,USD,Sin clasificar,depende,0.5,unknown,cfdi,,,
+MANUAL-20260128135100-7951,2026-01-16,Calixto,850.0,MXN,Alimentos,depende,0.99,manual,manual,,,storage/receipts/MANUAL-20260128135100-7951.pdf

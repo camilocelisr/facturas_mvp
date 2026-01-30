@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Facturas MVP</title>
+  <style>
+    :root{
+      --bg:#0f3d7a;
+      --ink:#0b1020;
+      --muted:#65708a;
+      --card:#ffffff14;
+      --card2:#ffffff1a;
+      --stroke:#ffffff26;
+      --soft:#f6f7fb;
+      --white:#fff;
+      --shadow:0 10px 28px rgba(0,0,0,.16);
+      --shadow2:0 6px 18px rgba(0,0,0,.08);
+      --r:18px;
+    }
+    *{box-sizing:border-box}
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;margin:0;background:var(--soft);color:var(--ink);}
+    header{background:var(--bg);color:var(--white);padding:22px 0 18px;}
+    .wrap{max-width:1120px;margin:0 auto;padding:0 18px;}
+    .topbar{display:flex;justify-content:space-between;gap:14px;align-items:flex-start;flex-wrap:wrap}
+    .title{font-size:22px;font-weight:800;line-height:1.1}
+    .subtitle{color:#cfe0ff;margin-top:4px}
+    .controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    .btn{display:inline-flex;align-items:center;justify-content:center;background:#fff;color:#0f3d7a;padding:10px 14px;border-radius:14px;border:0;cursor:pointer;font-weight:800;box-shadow:0 2px 0 rgba(255,255,255,.18) inset}
+    .btn.primary{background:#0b2f60;color:#fff;border:1px solid rgba(255,255,255,.18)}
+    .btn.ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.26)}
+    input[type="month"]{padding:10px 12px;border-radius:14px;border:1px solid rgba(255,255,255,.26);background:#fff;min-width:190px;}
+    .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
+    .dashCard{background:var(--card);border:1px solid var(--stroke);border-radius:20px;padding:16px;box-shadow:var(--shadow);}
+    .dashLabel{font-weight:700;color:#d7e6ff}
+    .dashValue{font-size:40px;font-weight:900;line-height:1;margin-top:8px}
+    .dashSmall{margin-top:8px;color:#cfe0ff}
+
+    .section{margin-top:16px;background:var(--card2);border:1px solid var(--stroke);border-radius:24px;padding:18px;box-shadow:var(--shadow);}
+    .sectionHead{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+    .sectionTitle{font-size:28px;font-weight:900}
+    .sectionHint{color:#cfe0ff;font-weight:700}
+    .insGrid{display:grid;grid-template-columns:1.2fr 1.2fr;gap:14px;margin-top:14px}
+    .insCard{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.20);border-radius:18px;padding:14px}
+    .insLabel{color:#d7e6ff;font-weight:800}
+    .insBig{font-size:28px;font-weight:900;margin-top:6px}
+    .insSub{color:#cfe0ff;margin-top:4px}
+    .green{color:#b8ffcf}
+    .red{color:#ffb8b8}
+
+    .fiscalGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:12px}
+    .pill{display:inline-flex;align-items:center;gap:8px;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.20);font-weight:800;color:#eaf2ff}
+
+    main{padding:18px 0 40px}
+    .row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    .card{background:#fff;border-radius:24px;padding:16px;box-shadow:var(--shadow2);}
+    .card h3{margin:0 0 4px;font-size:22px}
+    .muted{color:var(--muted)}
+    .formGrid{display:grid;grid-template-columns:1fr 1.4fr .7fr;gap:10px;margin-top:10px}
+    .formGrid2{display:grid;grid-template-columns:.55fr 1fr 1.4fr;gap:10px;margin-top:10px}
+    .full{grid-column:1/-1}
+    input,select,textarea{padding:10px 12px;border-radius:14px;border:1px solid #d9deee;font:inherit;background:#fff}
+    textarea{resize:vertical;min-height:44px}
+    .btnWide{width:100%;margin-top:10px}
+
+    table{width:100%;border-collapse:collapse;background:#fff;border-radius:18px;overflow:hidden;box-shadow:var(--shadow2);margin-top:12px}
+    th,td{padding:12px;border-bottom:1px solid #eef0f6;font-size:14px;text-align:left;vertical-align:middle}
+    th{background:#fafbff;font-weight:900}
+    .tag{display:inline-flex;align-items:center;justify-content:center;padding:3px 10px;border-radius:999px;font-weight:900;font-size:12px}
+    .tag.manual{background:#ffeec2;color:#5c4100}
+    .tag.cfdi{background:#d7f1ff;color:#04354d}
+    .tiny{font-size:12px;color:#6b7280}
+    .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace}
+    .right{text-align:right}
+
+    .err{background:#fde2e1;padding:10px 12px;border-radius:14px;margin-top:12px;display:none;color:#7a1b1b;font-weight:700}
+
+    @media (max-width: 980px){
+      .grid3{grid-template-columns:1fr}
+      .row2{grid-template-columns:1fr}
+      .insGrid{grid-template-columns:1fr}
+      .fiscalGrid{grid-template-columns:1fr 1fr}
+      .formGrid{grid-template-columns:1fr}
+      .formGrid2{grid-template-columns:1fr}
+      input[type="month"]{min-width:160px}
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="topbar">
+      <div>
+        <div id="titleMonth" class="title">Inicio · —</div>
+        <div class="subtitle">Demo local · CFDI + Gastos manuales + Recibos</div>
+      </div>
+
+      <div class="controls">
+        <input id="monthInput" type="month" />
+        <button class="btn" id="btnMes">Ver mes</button>
+        <a class="btn ghost" id="exportBtn" href="#" target="_blank">Exportar CSV</a>
+      </div>
+    </div>
+
+    <div class="grid3">
+      <div class="dashCard">
+        <div class="dashLabel">Movimientos</div>
+        <div class="dashValue" id="kpiCount">—</div>
+        <div class="dashSmall" id="kpiCountSub">CFDI + manual</div>
+      </div>
+      <div class="dashCard">
+        <div class="dashLabel">Total del mes</div>
+        <div class="dashValue" id="kpiTotal">$—</div>
+        <div class="dashSmall">Suma de todos</div>
+      </div>
+      <div class="dashCard">
+        <div class="dashLabel">Top categoría</div>
+        <div class="dashValue" style="font-size:26px" id="kpiTopCat">—</div>
+        <div class="dashSmall" id="kpiTopCatSub">Por monto</div>
+      </div>
+    </div>
+
+    <div class="section" style="margin-top:14px">
+      <div class="sectionHead">
+        <div class="sectionTitle">Insights del mes</div>
+        <div class="sectionHint" id="insCompare">Comparando —</div>
+      </div>
+
+      <div class="insGrid">
+        <div class="insCard">
+          <div class="insLabel">Cambio vs mes anterior</div>
+          <div class="insBig" id="insMoM">—</div>
+          <div class="insSub" id="insMoMSub">—</div>
+        </div>
+
+        <div class="insCard">
+          <div class="insLabel">Top comercio</div>
+          <div class="insBig" id="insTopMerchant">—</div>
+          <div class="insSub" id="insTopMerchantSub">—</div>
+        </div>
+
+        <div class="insCard">
+          <div class="insLabel">Top categoría</div>
+          <div class="insBig" id="insTopCat">—</div>
+          <div class="insSub" id="insTopCatSub">—</div>
+        </div>
+
+        <div class="insCard">
+          <div class="insLabel">Resumen</div>
+          <div class="insSub" id="insSummary">—</div>
+        </div>
+      </div>
+
+      <div class="section" style="margin-top:16px;background:rgba(255,255,255,.10)">
+        <div class="sectionHead">
+          <div class="sectionTitle" style="font-size:24px">Fiscal (SAT-ready)</div>
+          <div class="sectionHint">Deducible vs No deducible</div>
+        </div>
+
+        <div class="fiscalGrid">
+          <div class="insCard">
+            <div class="insLabel">Deducible (Sí)</div>
+            <div class="insBig" id="fisSi">$—</div>
+            <div class="insSub" id="fisSiSub">—</div>
+          </div>
+          <div class="insCard">
+            <div class="insLabel">No deducible</div>
+            <div class="insBig" id="fisNo">$—</div>
+            <div class="insSub" id="fisNoSub">—</div>
+          </div>
+          <div class="insCard">
+            <div class="insLabel">Depende</div>
+            <div class="insBig" id="fisDep">$—</div>
+            <div class="insSub" id="fisDepSub">—</div>
+          </div>
+          <div class="insCard">
+            <div class="insLabel">Checklist</div>
+            <div class="insSub">
+              • Revisa <span class="pill">Depende</span><br/>
+              • Ajusta categoría si aplica<br/>
+              • Exporta CSV para tu contador
+            </div>
+          </div>
+        </div>
+
+        <div class="insSub" style="margin-top:10px;color:#e5efff">
+          Nota: Esto no es asesoría fiscal. Te ayuda a ordenar y preparar tu info para declarar.
+        </div>
+      </div>
+    </div>
+
+    <div id="errorBox" class="err"></div>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <div class="row2">
+      <div class="card">
+        <h3>A) Subir CFDI (XML)</h3>
+        <div class="muted">Esto se llena automático (UUID, emisor, total, etc.)</div>
+        <form id="uploadForm" style="display:grid;gap:10px;margin-top:10px">
+          <input type="file" name="xml" accept=".xml" required />
+          <button class="btn primary btnWide" type="submit">Subir XML</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3>B) Gasto manual + recibo (foto/PDF)</h3>
+        <div class="muted">Para cuando NO hay XML (restaurante, propina, ticket, etc.)</div>
+
+        <form id="manualForm" style="margin-top:10px">
+          <div class="formGrid">
+            <div>
+              <div class="tiny">Fecha</div>
+              <input type="date" name="fecha" required />
+            </div>
+            <div>
+              <div class="tiny">Comercio</div>
+              <input type="text" name="emisor" placeholder="Ej. Rappi, Uber, Totalplay..." required />
+            </div>
+            <div>
+              <div class="tiny">Total</div>
+              <input type="number" step="0.01" name="total" placeholder="0.00" required />
+            </div>
+          </div>
+
+          <div class="formGrid2">
+            <div>
+              <div class="tiny">Moneda</div>
+              <select name="moneda">
+                <option value="MXN">MXN</option>
+                <option value="USD">USD</option>
+              </select>
+            </div>
+            <div>
+              <div class="tiny">Método de pago (opcional)</div>
+              <select name="metodo_pago">
+                <option value="">—</option>
+                <option>Tarjeta</option>
+                <option>Efectivo</option>
+                <option>Transferencia</option>
+                <option>Débito</option>
+                <option>Crédito</option>
+              </select>
+            </div>
+            <div>
+              <div class="tiny">Recibo (opcional)</div>
+              <input type="file" name="receipt" accept="image/*,application/pdf" />
+            </div>
+          </div>
+
+          <div class="full" style="margin-top:10px">
+            <div class="tiny">Nota (opcional)</div>
+            <input type="text" name="nota" placeholder="Contexto: comida con cliente, gasolina, etc." />
+          </div>
+
+          <button class="btn primary btnWide" type="submit" style="margin-top:12px">Guardar gasto manual</button>
+        </form>
+      </div>
+    </div>
+
+    <div style="margin-top:18px">
+      <div style="font-weight:900;font-size:22px">Mis movimientos</div>
+      <div class="muted">Edita categoría/deducible. Si el registro tiene recibo, podrás verlo.</div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>TIPO</th>
+            <th>PROVEEDOR</th>
+            <th>FECHA</th>
+            <th class="right">TOTAL</th>
+            <th>CATEGORÍA</th>
+            <th>DEDUCIBLE</th>
+            <th>MODELO</th>
+            <th>UUID</th>
+            <th>RECIBO</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody">
+          <tr><td colspan="9" class="muted">Cargando…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+
+  function setError(msg){
+    const box = $("errorBox");
+    if(!msg){ box.style.display="none"; box.textContent=""; return; }
+    box.style.display="block"; box.textContent=msg;
+  }
+
+  function monthNow(){
+    const d=new Date(); const m=String(d.getMonth()+1).padStart(2,'0');
+    return `${d.getFullYear()}-${m}`;
+  }
+
+  function monthPrev(yyyyMM){
+    const [y,m] = yyyyMM.split("-").map(Number);
+    let yy=y, mm=m-1;
+    if(mm<=0){ mm=12; yy-=1; }
+    return `${yy}-${String(mm).padStart(2,'0')}`;
+  }
+
+  function money(n){
+    const x = Number(n||0);
+    return x.toLocaleString(undefined,{minimumFractionDigits:2, maximumFractionDigits:2});
+  }
+
+  function sumBy(items, keyFn){
+    const m = new Map();
+    for(const it of items){
+      const k = keyFn(it);
+      if(!k) continue;
+      const v = Number(it.total||0);
+      m.set(k, (m.get(k)||0) + v);
+    }
+    return m;
+  }
+
+  function topEntry(map){
+    let bestK=null, bestV=-Infinity;
+    for(const [k,v] of map.entries()){
+      if(v>bestV){ bestV=v; bestK=k; bestV=v; }
+    }
+    if(bestK===null) return null;
+    return {k: bestK, v: bestV};
+  }
+
+  function renderDashboard(month, items, prevItems){
+    // KPIs base
+    $("kpiCount").textContent = items.length ? String(items.length) : "0";
+
+    const total = items.reduce((a,it)=>a+Number(it.total||0),0);
+    $("kpiTotal").textContent = `$${money(total)}`;
+
+    // Top categoría y top comercio
+    const byCat = sumBy(items, it => (it.categoria && it.categoria.trim()) ? it.categoria.trim() : "Sin clasificar");
+    const topCat = topEntry(byCat);
+    $("kpiTopCat").textContent = topCat ? topCat.k : "—";
+    $("kpiTopCatSub").textContent = topCat ? `$${money(topCat.v)}` : "Por monto";
+
+    const byMerchant = sumBy(items, it => (it.emisor||"").trim() || "—");
+    const topMer = topEntry(byMerchant);
+    $("insTopMerchant").textContent = topMer ? topMer.k : "—";
+    $("insTopMerchantSub").textContent = topMer ? `$${money(topMer.v)}` : "—";
+
+    $("insTopCat").textContent = topCat ? topCat.k : "—";
+    $("insTopCatSub").textContent = topCat ? `$${money(topCat.v)}` : "—";
+
+    // Mes anterior (MoM)
+    const prevTotal = (prevItems||[]).reduce((a,it)=>a+Number(it.total||0),0);
+    const prevM = monthPrev(month);
+    $("insCompare").textContent = `Comparando ${prevM} → ${month}`;
+
+    if(prevItems && prevItems.length){
+      const delta = total - prevTotal;
+      const pct = prevTotal > 0 ? (delta/prevTotal)*100 : 0;
+      const sign = pct >= 0 ? "+" : "";
+      $("insMoM").textContent = `${sign}${pct.toFixed(1)}%`;
+      $("insMoM").className = "insBig " + (pct>=0 ? "green" : "red");
+      $("insMoMSub").textContent = `Antes $${money(prevTotal)} · Ahora $${money(total)}`;
+    } else {
+      $("insMoM").textContent = "—";
+      $("insMoM").className = "insBig";
+      $("insMoMSub").textContent = `No hay datos del mes anterior`;
+    }
+
+    // Fiscal breakdown
+    const sSi = items.filter(i=>String(i.deducible||"").toLowerCase()==="si").reduce((a,it)=>a+Number(it.total||0),0);
+    const sNo = items.filter(i=>String(i.deducible||"").toLowerCase()==="no").reduce((a,it)=>a+Number(it.total||0),0);
+    const sDep = items.filter(i=>String(i.deducible||"").toLowerCase()==="depende" || !i.deducible).reduce((a,it)=>a+Number(it.total||0),0);
+
+    $("fisSi").textContent = `$${money(sSi)}`;
+    $("fisNo").textContent = `$${money(sNo)}`;
+    $("fisDep").textContent = `$${money(sDep)}`;
+
+    const pct = (v)=> total>0 ? `${Math.round((v/total)*100)}% del total` : "—";
+    $("fisSiSub").textContent = pct(sSi);
+    $("fisNoSub").textContent = pct(sNo);
+    $("fisDepSub").textContent = `${items.filter(i=>String(i.deducible||"").toLowerCase()==="depende" || !i.deducible).length} pendientes`;
+
+    // Summary
+    const cManual = items.filter(i=>i.kind==="manual").length;
+    const cCFDI = items.filter(i=>i.kind==="cfdi").length;
+    $("insSummary").textContent = `${cCFDI} CFDI · ${cManual} manual · ${byCat.size} categorías este mes`;
+  }
+
+  function cats(){
+    return [
+      "Sin clasificar",
+      "Alimentos",
+      "Gasolina",
+      "Servicios (telco/internet)",
+      "Renta / Administración",
+      "Transporte",
+      "Compras / Insumos",
+      "Entretenimiento",
+      "Salud",
+      "Otros"
+    ];
+  }
+
+  function dedOpts(){ return ["si","no","depende"]; }
+
+  function renderTable(items){
+    const tb = $("tableBody");
+    if(!items.length){
+      tb.innerHTML = `<tr><td colspan="9" class="muted">No hay movimientos en este mes.</td></tr>`;
+      return;
+    }
+
+    const catOptions = cats().map(c=>`<option value="${c}">${c}</option>`).join("");
+    const dedOptions = dedOpts().map(d=>`<option value="${d}">${d}</option>`).join("");
+
+    tb.innerHTML = items.map(it => {
+      const tag = it.kind === "manual" ? "manual" : "cfdi";
+      const tagLabel = it.kind === "manual" ? "manual" : "cfdi";
+      const modelo = (it.cat_source || "—") + (it.confidence ? ` · ${Math.round(Number(it.confidence||0)*100)}%` : "");
+      const receipt = it.receipt_path ? `<a class="btn" style="padding:7px 10px;border-radius:12px" href="/receipt/${encodeURIComponent(it.uuid)}" target="_blank">Ver</a>` : "—";
+      const date = (it.fecha||"—").slice(0,10);
+
+      return `
+        <tr>
+          <td><span class="tag ${tag}">${tagLabel}</span></td>
+          <td style="font-weight:900">${(it.emisor||"—")}</td>
+          <td>${date}</td>
+          <td class="right"><div style="font-weight:900">$${money(it.total)}</div><div class="tiny">${it.moneda||"MXN"}</div></td>
+          <td>
+            <select data-uuid="${it.uuid}" data-field="categoria">
+              ${cats().map(c=>`<option value="${c}" ${c===(it.categoria||"Sin clasificar") ? "selected":""}>${c}</option>`).join("")}
+            </select>
+          </td>
+          <td>
+            <select data-uuid="${it.uuid}" data-field="deducible">
+              ${dedOpts().map(d=>`<option value="${d}" ${d===(it.deducible||"depende") ? "selected":""}>${d}</option>`).join("")}
+            </select>
+          </td>
+          <td class="tiny">${modelo}</td>
+          <td class="tiny mono">${it.uuid}</td>
+          <td>${receipt}</td>
+        </tr>
+      `;
+    }).join("");
+
+    // listeners para updates
+    tb.querySelectorAll("select[data-uuid]").forEach(sel=>{
+      sel.addEventListener("change", async ()=>{
+        const uuid = sel.getAttribute("data-uuid");
+        const field = sel.getAttribute("data-field");
+        const val = sel.value;
+
+        // leemos ambos selects de la fila para mandar update completo
+        const row = sel.closest("tr");
+        const cat = row.querySelector('select[data-field="categoria"]').value;
+        const ded = row.querySelector('select[data-field="deducible"]').value;
+
+        const u = new URL("/api/invoice/update", window.location.origin);
+        u.searchParams.set("uuid", uuid);
+        u.searchParams.set("categoria", cat);
+        u.searchParams.set("deducible", ded);
+
+        const res = await fetch(u.toString(), { method:"POST" });
+        if(!res.ok){ setError(await res.text()); return; }
+        setError("");
+      });
+    });
+  }
+
+  async function load(month){
+    setError("");
+    $("titleMonth").textContent = `Inicio · ${month}`;
+    $("exportBtn").href = `/export/${month}`;
+
+    const res = await fetch(`/api/invoices?month=${encodeURIComponent(month)}`);
+    if(!res.ok){ setError(await res.text()); return; }
+    const items = await res.json();
+
+    // mes anterior para MoM
+    const prevM = monthPrev(month);
+    let prevItems = [];
+    try{
+      const r2 = await fetch(`/api/invoices?month=${encodeURIComponent(prevM)}`);
+      if(r2.ok) prevItems = await r2.json();
+    }catch(e){}
+
+    renderDashboard(month, items, prevItems);
+    renderTable(items);
+  }
+
+  $("btnMes").addEventListener("click",(e)=>{ e.preventDefault(); load($("monthInput").value); });
+
+  $("uploadForm").addEventListener("submit", async (e)=>{
+    e.preventDefault(); setError("");
+    const fd = new FormData(e.target);
+    const res = await fetch("/upload", { method:"POST", body: fd });
+    if(!res.ok){ setError(await res.text()); return; }
+    e.target.reset();
+    load($("monthInput").value);
+  });
+
+  $("manualForm").addEventListener("submit", async (e)=>{
+    e.preventDefault(); setError("");
+    const fd = new FormData(e.target);
+    const res = await fetch("/api/manual/create", { method:"POST", body: fd });
+    if(!res.ok){ setError(await res.text()); return; }
+    e.target.reset();
+    load($("monthInput").value);
+  });
+
+  const m = monthNow();
+  $("monthInput").value = m;
+  load(m);
+</script>
+</body>
+</html>
